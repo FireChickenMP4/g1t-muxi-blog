@@ -1,11 +1,10 @@
 # G1t
 
 ![CI](https://github.com/FireChickenMP4/g1t-muxi-blog/actions/workflows/ci.yml/badge.svg)
-![Grade submission](https://github.com/FireChickenMP4/g1t-muxi-blog/actions/workflows/grade.yml/badge.svg?branch=answer)
 
 自动判分：`main`（无 bundle）**0.25 / 10.00**，`answer`（参考答案）**10.00 / 10.00**
 
-运行记录：[Grade submission](https://github.com/FireChickenMP4/g1t-muxi-blog/actions/workflows/grade.yml) / [CI](https://github.com/FireChickenMP4/g1t-muxi-blog/actions/workflows/ci.yml)
+结果看 [Actions 里的 CI](https://github.com/FireChickenMP4/g1t-muxi-blog/actions/workflows/ci.yml)：push 之后等 CI 跑完，分数在 Summary 里。
 
 > 每个分支 push 后都会判根目录的 `answer.bundle`；没有就按 **0.25** 起算。
 > `main` 没有 bundle，显示 0.25；`answer` 分支只是多放了一份参考答案，显示 10.00。
@@ -95,18 +94,15 @@ python -u 02-构建/make_answer.py --name MuXiStudio
 
 ## 自动判题
 
-`.github/workflows/grade.yml` 在每个分支 push 后都会跑，规则只有一条：
+只有一个 workflow：`.github/workflows/ci.yml`，每个分支 push 后都会跑。
+
+它会先做构建自检（参考答案 10.00、未作答 starter 0.25），然后判当前分支：
 
 - 根目录有 `answer.bundle` → 判它
 - 没有 → 直接按 0.25 计（starter 的保底分）
 
 所以 `main` 显示 0.25，`answer` 分支把参考答案复制到根目录、提交一次，就显示 10.00。
-分数会写进那次运行的 Summary，也会作为评论挂在该提交上。
-
-```bash
-git switch answer
-git push            # 判根目录的 answer.bundle
-```
+**分数只在 CI 运行的 Summary 里**，push 完等 CI 跑完再看。
 
 ## 换一套卷子
 

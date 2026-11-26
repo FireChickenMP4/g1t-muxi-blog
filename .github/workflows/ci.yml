@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
-  pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -31,26 +31,30 @@ jobs:
       - name: Generate reference answer
         run: python -u 02-构建/make_answer.py --name MuXiStudio
 
-      - name: Grade reference answer (expect 10.00)
+      - name: Self-check reference answer (expect 10.00)
         run: |
           out=$(python -u 04-判分/grade.py 05-参考/answer-MuXiStudio --no-export)
           echo "$out"
           echo "$out" | grep -q "total: 10.00 / 10.00"
 
-      - name: Grade untouched starter (expect 0.25)
+      - name: Self-check untouched starter (expect 0.25)
         run: |
           out=$(python -u 04-判分/grade.py 03-分发/blog-backend-MuXiStudio --no-export)
           echo "$out"
           echo "$out" | grep -q "total: 0.25 / 10.00"
 
-      - name: Publish scores
-        if: always()
+      - name: Grade this branch
         run: |
+          if [ -f answer.bundle ]; then
+            python -u 04-判分/grade.py answer.bundle --no-export | tee result.txt
+          else
+            printf '根目录没有 answer.bundle，按默认基线计分\ntotal: 0.25 / 10.00\n' | tee result.txt
+          fi
           {
-            echo "## 判分自检"
+            echo "## 判分结果"
+            echo '```'
+            cat result.txt
+            echo '```'
             echo
-            echo "| 对象 | 分数 |"
-            echo "| --- | --- |"
-            echo "| 参考答案 | 10.00 |"
-            echo "| 未作答 starter（保底） | 0.25 |"
+            echo "构建自检：参考答案 10.00 / 未作答 starter 0.25"
           } >> "$GITHUB_STEP_SUMMARY"
