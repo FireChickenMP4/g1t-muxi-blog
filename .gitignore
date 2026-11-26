@@ -1,0 +1,18 @@
+# 原始题目材料（docx 等），不随项目发布
+/docs/
+
+# 构建产物：解压出来的仓库（内部各自带 .git）
+03-分发/blog-backend-*/
+05-参考/answer-*/
+
+# 判分导出的记录
+md/
+
+# Python
+__pycache__/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

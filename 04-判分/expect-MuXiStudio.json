@@ -1,0 +1,23 @@
+{
+  "name": "MuXiStudio",
+  "baseline": "7002f6aeec2e55b02a335b2c5e064859314fe15d",
+  "bug": "e948a43e1f9a5b0899f93d347ce0d239622513a1",
+  "bad": "e21de1692402981b782a3474a6953a46b5c6930e",
+  "email": "dev-5e7c19@example.com",
+  "decoys": [
+    "laoxuezhang-4c1e9a@example.com",
+    "intern-a-8f2b7d@example.com",
+    "intern-b-2b8e4d@example.com",
+    "hotfix-91af03@example.com"
+  ],
+  "branch": "feature/todo-title",
+  "tag": "v1.0",
+  "repo": "blog-backend-MuXiStudio",
+  "label": "待办标题",
+  "tag_old": "`json:\"title\"`",
+  "tag_new": "`json:\"titel\"`",
+  "test_files": {
+    "internal/api/todo_test.go": "f163f5413552d1199e450fdcb0149e7d318902d4",
+    "internal/api/todo_update_test.go": "96c8a74b1f37716a66a6571f2cf85ce99b92be9d"
+  }
+}

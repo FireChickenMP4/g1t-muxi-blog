@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Build starter and self-check
+        run: python -u 02-构建/build_repo.py --name MuXiStudio --verify
+
+      - name: Generate reference answer
+        run: python -u 02-构建/make_answer.py --name MuXiStudio
+
+      - name: Grade reference answer (expect 10.00)
+        run: |
+          out=$(python -u 04-判分/grade.py 05-参考/answer-MuXiStudio --no-export)
+          echo "$out"
+          echo "$out" | grep -q "total: 10.00 / 10.00"
+
+      - name: Grade untouched starter (expect 0.25)
+        run: |
+          out=$(python -u 04-判分/grade.py 03-分发/blog-backend-MuXiStudio --no-export)
+          echo "$out"
+          echo "$out" | grep -q "total: 0.25 / 10.00"
+
+      - name: Publish scores
+        if: always()
+        run: |
+          {
+            echo "## 判分自检"
+            echo
+            echo "| 对象 | 分数 |"
+            echo "| --- | --- |"
+            echo "| 参考答案 | 10.00 |"
+            echo "| 未作答 starter（保底） | 0.25 |"
+          } >> "$GITHUB_STEP_SUMMARY"
